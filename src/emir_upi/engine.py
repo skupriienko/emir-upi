@@ -320,7 +320,7 @@ def parse_auth030_xml(xml_text: str) -> EmirTradeReport:
     lowered = xml_text.lower()
     if "<!doctype" in lowered or "<!entity" in lowered:
         raise ValueError("XML DOCTYPE and ENTITY declarations are forbidden (XXE guard)")
-    root = ET.fromstring(xml_text)
+    root = ET.fromstring(xml_text)  # nosec B314
     root_name = _local_name(root.tag)
     if root_name == "Document":
         rpt = _find_child(root, "DerivsTradRpt")
@@ -375,9 +375,7 @@ def parse_auth030_xml(xml_text: str) -> EmirTradeReport:
     ntnl_amt_el = _child_elem(tx, "NtnlAmt", "Amt")
     ntnl_el = ntnl_amt_el if ntnl_amt_el is not None else _child_elem(tx, "NtnlAmt")
     notional_amount = (
-        _parse_float(ntnl_el.text.strip())
-        if ntnl_el is not None and ntnl_el.text
-        else None
+        _parse_float(ntnl_el.text.strip()) if ntnl_el is not None and ntnl_el.text else None
     )
     notional_currency = ntnl_el.attrib.get("Ccy") if ntnl_el is not None else None
 
